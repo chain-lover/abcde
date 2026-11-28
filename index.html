@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="주변의 물건을 인식해 1대1 자동 전투를 펼치는 게임">
+  <title>OBJECT ARENA - 물건 자동 전투</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <style>
+    :root{--bg:#120a2e;--panel:rgba(22,14,54,.78);--line:rgba(160,130,255,.28);--ink:#f4f1ff;--muted:#b6addb;--blue:#55d8ff;--pink:#ff5b9b;--gold:#ffd23f;--green:#2ee6a6}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.55 Pretendard,system-ui,sans-serif;background:radial-gradient(900px 600px at 50% -10%,#5126b5 0%,transparent 65%),radial-gradient(700px 500px at 100% 100%,#9b1d75 0%,transparent 60%),linear-gradient(180deg,#100822,#281052);background-attachment:fixed}
+    .floor{position:fixed;left:-30%;right:-30%;bottom:-14vh;height:48vh;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(255,79,139,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(120,90,255,.22) 1px,transparent 1px);background-size:52px 52px;transform:perspective(500px) rotateX(62deg);transform-origin:bottom;mask-image:linear-gradient(to top,#000,transparent 90%)}
+    main{width:min(1120px,100%);margin:auto;padding:28px 20px 44px}header{text-align:center;margin-bottom:24px}h1{font:400 clamp(2.4rem,6vw,4.2rem)/1.1 'Black Han Sans',sans-serif;letter-spacing:.03em;margin:0;background:linear-gradient(90deg,var(--blue),#fff 48%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px #ff4f8b55)}header p{color:var(--muted);margin:8px 0 0}
+    .topline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.eyebrow{font-size:.78rem;letter-spacing:.16em;color:var(--blue);font-weight:900}.status{font-size:.82rem;color:var(--muted);border:1px solid var(--line);background:#ffffff0a;padding:6px 11px;border-radius:99px}.status i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-right:6px;box-shadow:0 0 10px var(--gold)}
+    .panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;backdrop-filter:blur(12px);box-shadow:0 14px 40px #08031835}.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;font-size:1rem}.section-title small{color:var(--muted);font-weight:500;font-size:.8rem}
+    .scanner{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;margin-bottom:18px}.camera{min-height:210px;border:2px dashed #8b79bd66;border-radius:16px;background:linear-gradient(145deg,#090616aa,#211443aa);display:grid;place-items:center;text-align:center;padding:20px;position:relative;overflow:hidden}.camera:before,.camera:after{content:'';position:absolute;width:32px;height:32px;border-color:var(--blue);opacity:.7}.camera:before{left:13px;top:13px;border-left:2px solid;border-top:2px solid}.camera:after{right:13px;bottom:13px;border-right:2px solid;border-bottom:2px solid}.camera-icon{font-size:3rem;filter:drop-shadow(0 0 16px #55d8ff66)}.camera strong{display:block;margin-top:5px}.camera p{color:var(--muted);font-size:.86rem;margin:4px 0 0}.scan-info{display:flex;flex-direction:column;justify-content:center;gap:12px}.object-preview{display:flex;align-items:center;gap:14px;padding:14px;border-radius:15px;background:#ffffff08;border:1px solid #ffffff12}.object-icon{width:68px;height:68px;display:grid;place-items:center;border-radius:14px;background:#55d8ff16;font-size:2.5rem}.object-name{font-size:1.15rem;font-weight:900}.object-type{color:var(--muted);font-size:.82rem}.scan-placeholder{font-size:.85rem;color:var(--muted);padding:12px 14px;border-radius:12px;background:#0002}
+    .battle{margin-top:18px}.arena{display:grid;grid-template-columns:minmax(0,1fr) 100px minmax(0,1fr);gap:16px;align-items:stretch}.fighter{padding:16px;border-radius:18px;background:#09061666;border:1px solid #ffffff17;min-width:0}.fighter.blue{border-color:#55d8ff55}.fighter.pink{border-color:#ff5b9b55}.fighter-head{display:flex;justify-content:space-between;align-items:center;font-size:.82rem;font-weight:900;letter-spacing:.08em;margin-bottom:10px}.blue .fighter-head{color:var(--blue)}.pink .fighter-head{color:var(--pink)}.badge{font-size:.7rem;color:var(--muted);background:#ffffff0d;padding:4px 8px;border-radius:99px;letter-spacing:0}.fighter-visual{height:150px;display:grid;place-items:center;border-radius:14px;background:radial-gradient(circle,#ffffff12,transparent 68%),#0002;font-size:5rem}.fighter-name{text-align:center;font-weight:900;font-size:1.15rem;margin:12px 0 2px}.fighter-sub{text-align:center;color:var(--muted);font-size:.78rem}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:14px}.stat{background:#ffffff08;border-radius:10px;text-align:center;padding:8px 4px}.stat b{display:block;font-size:1rem}.stat span{font-size:.7rem;color:var(--muted)}.hp-head{display:flex;justify-content:space-between;font-size:.78rem;margin-top:13px;color:var(--muted)}.hp-head b{color:var(--ink)}.hp{height:9px;border-radius:99px;background:#ffffff18;overflow:hidden;margin-top:6px}.hp span{display:block;height:100%;width:100%;border-radius:99px}.blue .hp span{background:linear-gradient(90deg,#31bfff,#9bf1ff)}.pink .hp span{background:linear-gradient(90deg,#ff4d8f,#ffabc8)}
+    .versus{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px}.vs{font:3rem/1 'Black Han Sans',sans-serif;color:var(--gold);text-shadow:0 0 20px #ffd23f88}.versus small{font-size:.7rem;color:var(--muted);letter-spacing:.12em}.battle-state{text-align:center;margin-top:16px;padding:13px;border:1px solid var(--line);border-radius:15px;background:#ffffff08}.battle-state strong{display:block;font-size:1.1rem;color:var(--gold)}.battle-state span{font-size:.82rem;color:var(--muted)}
+    .actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:16px 0 20px}button{font:inherit;font-weight:900;border:1px solid var(--line);border-radius:13px;padding:12px 22px;min-height:48px;color:var(--ink);background:#ffffff0c}button.primary{border:0;color:#160d2d;background:linear-gradient(90deg,var(--blue),#a4efff);box-shadow:0 7px 22px #55d8ff44}button:disabled{opacity:.45}
+    .bottom{display:grid;grid-template-columns:1fr 1fr;gap:16px}.mini-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}.mini-card h2{font-size:.95rem;margin:0 0 10px}.mini-card p{font-size:.84rem;color:var(--muted);margin:0}.guide{display:grid;gap:9px}.guide div{display:flex;gap:10px;align-items:center;font-size:.84rem;color:var(--muted)}.guide b{color:var(--ink);font-weight:700}.step{width:23px;height:23px;flex:none;display:grid;place-items:center;border-radius:7px;background:#55d8ff18;color:var(--blue);font-size:.75rem;font-weight:900}
+    @media(max-width:760px){main{padding:20px 14px 32px}.scanner{grid-template-columns:1fr}.camera{min-height:170px}.arena{grid-template-columns:1fr 52px 1fr;gap:8px}.fighter{padding:10px}.fighter-visual{height:110px;font-size:3.8rem}.vs{font-size:2rem}.stats{gap:4px}.stat{padding:7px 2px}.stat b{font-size:.88rem}.stat span{font-size:.64rem}.bottom{grid-template-columns:1fr}}
+    @media(max-width:420px){.arena{grid-template-columns:1fr 36px 1fr;gap:5px}.fighter-name{font-size:1rem}.fighter-visual{height:90px;font-size:3.1rem}.badge{display:none}.panel{padding:13px}.versus small{font-size:.58rem}}
+    .camera video,.camera canvas{position:absolute;inset:0;width:100%;height:100%;display:none}.camera.on{padding:0;min-height:0;aspect-ratio:4/3;border-style:solid;border-color:#55d8ff88}.camera.on video,.camera.on canvas{display:block}.camera.on #camHint{display:none}.cam-btns{display:flex;gap:10px;margin-top:12px}.cam-btns button{flex:1}#camSel,#fixSel{width:100%;margin-top:10px;font:inherit;font-size:.88rem;padding:8px 10px;min-height:42px;border-radius:10px;border:1px solid var(--line);background:#0004;color:var(--ink)}#camStatus{margin-top:10px;padding:10px 12px;border-radius:12px;background:#0002;font-size:.84rem;color:var(--muted);overflow-wrap:anywhere}#camStatus.err{color:#ff9db8}
+    .hit{animation:shake .35s}.lunge0{animation:l0 .35s}.lunge1{animation:l1 .35s}@keyframes shake{25%{transform:translateX(-8px);filter:brightness(2)}75%{transform:translateX(8px)}}@keyframes l0{50%{transform:translateX(40px) scale(1.15)}}@keyframes l1{50%{transform:translateX(-40px) scale(1.15)}}
+    #stage{display:block;width:100%;max-width:600px;margin:0 auto;height:auto;aspect-ratio:1/1;border-radius:16px;border:1px solid var(--line);background:linear-gradient(#150a33,#3a1670 75%,#2a0f55)}.slot.cur{border-color:var(--gold)!important;box-shadow:0 0 14px #ffd23f66!important}.slot{cursor:default}.deck{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+    .slot{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 4px;min-height:96px;font-size:.78rem;font-weight:700}.slot .se{font-size:1.9rem;line-height:1.2}.slot kbd{position:absolute;left:6px;top:4px;font:inherit;font-size:.65rem;color:var(--muted)}
+    .slot:not(.off):not(.empty){border-color:var(--blue);box-shadow:0 0 14px #55d8ff44}.slot.empty{opacity:.45;border-style:dashed;cursor:default}.slot.off{opacity:.55}.slot .cd{position:absolute;left:0;right:0;bottom:0;height:0;background:#000a}
+    @media(max-width:760px){.deck{gap:4px}.slot{font-size:.66rem}}
+  </style>
+</head>
+<body>
+  <div class="floor" aria-hidden="true"></div>
+  <main>
+    <header>
+      <div class="eyebrow">AI OBJECT BATTLE SYSTEM</div>
+      <h1>OBJECT ARENA</h1>
+      <p>주변의 물건을 인식하고, 나만의 전투 유닛으로 만들어라!</p>
+    </header>
+
+    <div class="topline">
+      <span class="eyebrow">01 / OBJECT SCAN</span>
+      <span class="status" id="stat"><i></i><em style="font-style:normal">AI 인식 시스템 준비 중</em></span>
+    </div>
+    <section class="panel scanner">
+      <div>
+        <h2 class="section-title">📷 물건 인식 <small>카메라 영역</small></h2>
+        <div class="camera" id="camBox"><video id="cam" autoplay playsinline muted></video><canvas id="ov"></canvas><div id="camHint"><div class="camera-icon">📷</div><strong>카메라가 꺼져 있어요</strong><p>아래 버튼으로 카메라를 켜세요</p></div></div>
+        <div class="cam-btns"><button type="button" id="btnCam">📷 카메라 켜기</button><button type="button" class="primary" id="btnScan" disabled>🔍 물건 인식</button></div>
+        <select id="camSel" disabled aria-label="사용할 카메라"><option value="">브라우저 기본 카메라</option></select>
+        <select id="fixSel" aria-label="인식 결과 직접 고르기"><option value="">🤖 자동 인식 (틀리면 여기서 직접 고르기)</option><option value="연필">✏️ 연필</option><option value="샤프">🖊️ 샤프</option><option value="지우개">🧽 지우개</option><option value="볼펜">🖋️ 볼펜</option><option value="자">📏 자</option><option value="가위">✂️ 가위</option><option value="물병">🧴 물병</option><option value="책">📘 책</option><option value="컵">☕ 컵</option><option value="휴대폰">📱 휴대폰</option><option value="마우스">🖱️ 마우스</option><option value="리모컨">📟 리모컨</option></select>
+        <div id="camStatus">📷 카메라 켜기를 눌러주세요.</div>
+      </div>
+      <div class="scan-info">
+        <h2 class="section-title">🧠 인식 결과 <small>DETECTED OBJECT</small></h2>
+        <div class="object-preview">
+          <div class="object-icon">☕</div>
+          <div><div class="object-name">머그컵</div><div class="object-type">분류: 생활용품 · 인식 예시</div></div>
+        </div>
+        <div class="scan-placeholder">물건을 인식하면 이름과 종류가 여기에 표시됩니다</div>
+      </div>
+    </section>
+
+    <div class="topline battle">
+      <span class="eyebrow">02 / AUTO BATTLE</span>
+      <span class="status" id="money">⚔️ 대기 중</span>
+    </div>
+    <section class="panel">
+      <h2 class="section-title">⚔️ 전투 경기장 <small>네모난 경기장에서 두 물건이 빙글빙글 돌며 싸웁니다</small></h2>
+      <canvas id="stage" width="600" height="600" aria-label="전투 경기장"></canvas>
+      <div class="arena" style="margin-top:14px"><div class="fighter blue" id="fa"></div><div class="versus"><div class="vs">VS</div><small>1 : 1</small></div><div class="fighter pink" id="fb"></div></div>
+      <div class="battle-state"><strong>전투 대기 중</strong><span>물건을 인식해 전사를 등록하세요 (2개)</span></div>
+      <div class="actions">
+        <button class="primary" id="btnFight" type="button" disabled>⚔️ 전투 시작</button>
+        <button id="btnReset" type="button" disabled>↻ 전사 비우기</button>
+      </div>
+    </section>
+
+    
+<div class="bottom" style="margin-top:18px">
+      <section class="mini-card">
+        <h2>📊 능력치 안내</h2>
+        <div class="guide">
+          <div><span class="step">HP</span><span><b>체력</b> — 0이 되면 패배 (클수록 몸집이 크고 잘 안 밀려요)</span></div>
+          <div><span class="step">ATK</span><span><b>공격력</b> — 돌진 피해이고, 몸이 닿기만 해도 공격력의 30%가 기본 피해로 들어가요</span></div>
+          <div><span class="step">SPD</span><span><b>속도</b> — 이동 및 공격 속도</span></div>
+        </div>
+      </section>
+      <section class="mini-card">
+        <h2>📝 게임 진행 방식</h2>
+        <div class="guide">
+          <div><span class="step">1</span><span>카메라로 주변 물건 인식</span></div>
+          <div><span class="step">2</span><span>두 물건을 차례로 인식해 A·B 전사로 등록</span></div>
+          <div><span class="step">3</span><span>네모난 경기장에서 1대1 자동 전투! 체력이 먼저 0이 되면 패배</span></div>
+        </div>
+      </section>
+    </div>
+  </main>
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const DB={연필:['✏️','연필','필기구',80,24,60],샤프:['🖊️','샤프','필기구',65,26,78],지우개:['🧽','지우개','문구',120,14,35],볼펜:['🖋️','볼펜','필기구',70,22,75],자:['📏','자','문구',90,30,70],가위:['✂️','가위','문구',75,40,78],물병:['🧴','물병','생활용품',100,22,60],책:['📘','책','문구',110,21,45],컵:['☕','컵','생활용품',120,24,55],휴대폰:['📱','휴대폰','전자기기',85,22,80],마우스:['🖱️','마우스','전자기기',65,15,95],리모컨:['📟','리모컨','전자기기',70,17,85]};
+const AB={heal:['회복',9,'체력 18% 회복'],shield:['보호막',10,'피해를 막는 보호막 생성'],haste:['가속',9,'3초간 이동·공격 빨라짐'],shot:['투척',6,'멀리서 상대에게 발사'],stun:['기절',11,'상대를 1.2초간 멈춤'],slow:['둔화',9,'상대를 3초간 느리게'],wave:['충격파',8,'가까운 상대를 크게 밀어냄'],thorn:['가시 반격',10,'4초간 받는 피해 일부 반사'],rage:['분노',10,'4초간 공격력 증가'],paper:['종이 던지기',6,'종이 3장을 부채꼴로 발사'],bomb:['자폭',0,'쓰러질 때 폭발 · 같이 죽으면 승리'],lead:['몽당연필',0,'체력이 깎일수록 작아지고 빨라짐'],charge:['돌진 강타',8,'빠르게 돌진, 피해 1.8배'],volley:['연발 투척',7,'자기 모양 3개를 부채꼴로 발사'],drain:['흡혈',9,'가까운 상대에게 피해 후 일부 회복'],blink:['순간 이동',8,'상대 뒤로 이동해 돌진'],pull:['끌어당기기',9,'상대를 가까이 끌어옴'],armor:['단단함',0,'받는 피해 30% 감소'],berserk:['광폭화',0,'체력이 깎일수록 공격력 최대 2배'],dodge:['회피',0,'공격을 25% 확률로 회피'],revive:['부활',0,'쓰러지면 체력 40%로 한 번 부활']};
+const SK={연필:['lead','몽당연필'],샤프:['volley','샤프심 발사'],지우개:['armor','말랑한 고무 몸'],볼펜:['shot','잉크 발사'],자:['wave','직선 휘두르기'],가위:['blink','싹둑 접근'],물병:['bomb','물병 폭발'],책:['paper','종이 던지기'],컵:['heal','따뜻한 차'],휴대폰:['stun','벨소리 폭탄'],마우스:['haste','더블 클릭'],리모컨:['stun','일시정지']};
+const AK=Object.keys(AB);
+const hash=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+const skOf=c=>{const s=SK[c]||[AK[hash(c)%AK.length],'비장의 기술'],a=AB[s[0]];return{k:s[0],n:s[1],cd:a[1],d:a[2]}};
+const info=c=>{const d=DB[c];if(d)return{cls:c,icon:d[0],name:d[1],cat:d[2],hp:d[3],atk:d[4],spd:d[5],sk:skOf(c)};const h=hash(c);return{cls:c,icon:'📦',name:'기타 물건('+c+')',cat:'기타 물건',hp:70+h%80,atk:14+h%20,spd:30+h%60,sk:skOf(c)}};
+const MAP=[['eraser','지우개'],['ballpoint','볼펜'],['fountain pen','샤프'],['quill','연필'],['pencil','연필'],['ruler','자'],['slide rule','자'],['scissor','가위'],['bottle','물병'],['jug','물병'],['book jacket','책'],['binder','책'],['dust cover','책'],['mug','컵'],['cup','컵'],['cellular','휴대폰'],['ipod','휴대폰'],['computer mouse','마우스'],['remote control','리모컨']];
+function ident(ps){let b=null;for(const p of ps){const n=p.className.toLowerCase(),m=MAP.find(e=>n.includes(e[0]));if(m&&p.probability>=.08&&(!b||p.probability>b.score))b={class:m[1],score:p.probability}}
+ if(b)return b;const t=ps[0];return t&&t.probability>=.3?{class:t.className.split(',')[0],score:t.probability}:null}
+const typ=u=>u.spd>=75?'고속 타입':u.hp>=130?'탱커 타입':u.atk>=30?'공격 타입':'균형 타입';
+const fix=$('#fixSel'),cam=$('#cam'),ov=$('#ov'),ctx=ov.getContext('2d'),box=$('#camBox'),bCam=$('#btnCam'),bScan=$('#btnScan'),bFight=$('#btnFight'),bReset=$('#btnReset'),dot=$('#stat i'),stxt=$('#stat em'),sel=$('#camSel'),cst=$('#camStatus'),pc=Object.assign(document.createElement('canvas'),{width:32,height:32}).getContext('2d',{willReadFrequently:true});
+let epoch=0,opening=false,timer=null,fstate='waiting',fsince=0,lastT=-1,lastAdv=0,camName='카메라',model,stream,found=[],units=[null,null],hp=[0,0],gauge=[0,0],iv=null,fighting=false;
+const say=(t,s)=>{$('.battle-state strong').textContent=t;$('.battle-state span').textContent=s||''};
+const msg=t=>$('.scan-placeholder').textContent=t;
+const setStat=(t,c)=>{stxt.textContent=t;dot.style.background=c;dot.style.boxShadow='0 0 10px '+c};
+function upd(){bCam.disabled=opening;sel.disabled=opening||sel.options.length<2;bScan.disabled=!(stream&&model)||deck.length>=2||battle;bFight.disabled=deck.length<2||battle;bReset.disabled=!deck.length||battle}
+function draw(){ctx.clearRect(0,0,ov.width,ov.height);const fs=Math.max(14,ov.width/40);ctx.font='bold '+fs+'px Pretendard,sans-serif';ctx.lineWidth=3;
+found.forEach((o,i)=>{const[x,y,w,h]=o.bbox,u=info(o.class),c=i?'#b6addb':'#55d8ff',t=u.icon+' '+u.name+' '+Math.round(o.score*100)+'%',ty=Math.max(0,y-fs-8);ctx.strokeStyle=c;ctx.strokeRect(x,y,w,h);ctx.fillStyle=c;ctx.fillRect(x,ty,ctx.measureText(t).width+10,fs+8);ctx.fillStyle='#160d2d';ctx.fillText(t,x+5,ty+fs)})}
+function showTop(){const o=found[0];if(!o){$('.object-icon').textContent='🔍';$('.object-name').textContent=stream?'찾는 중…':'대기 중';$('.object-type').textContent='분류: —';return}const u=info(o.class);$('.object-icon').textContent=u.icon;$('.object-name').textContent=u.name;$('.object-type').textContent='분류: '+u.cat+' · 정확도 '+Math.round(o.score*100)+'%'}
+const cs=(t,err)=>{cst.textContent=t;cst.classList.toggle('err',!!err)};
+function stopCam(){epoch++;clearTimeout(timer);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;opening=false;fstate='waiting';fsince=0;lastT=-1;lastAdv=0;cam.pause();cam.srcObject=null;box.classList.remove('on');bCam.textContent='📷 카메라 켜기';found=[];ctx.clearRect(0,0,ov.width,ov.height);showTop();upd()}
+const camErr=e=>({NotAllowedError:'카메라 사용이 차단되었습니다. 주소창 왼쪽 사이트 설정에서 카메라를 허용해주세요.',NotFoundError:'연결된 카메라를 찾지 못했습니다. 웹캠 연결을 확인해주세요.',NotReadableError:'카메라를 열 수 없습니다. Zoom·Teams·카메라 앱 등에서 사용 중인지 확인해주세요.',OverconstrainedError:'선택한 카메라를 사용할 수 없습니다. 다른 카메라를 선택해주세요.',SecurityError:'이 페이지에서 카메라 접근이 제한되었습니다. HTTPS 주소로 접속해주세요.'})[e.name]||e.message||'카메라를 시작하지 못했습니다.';
+async function listCams(ep){try{const ds=await navigator.mediaDevices.enumerateDevices();if(ep!==epoch)return;const cur=stream?.getVideoTracks()[0]?.getSettings?.().deviceId||sel.value;sel.replaceChildren(new Option('브라우저 기본 카메라',''));ds.filter(d=>d.kind==='videoinput'&&d.deviceId).forEach((d,i)=>sel.append(new Option(d.label||'카메라 '+(i+1),d.deviceId)));sel.value=[...sel.options].some(o=>o.value===cur)?cur:'';upd()}catch(e){}}
+function frameState(){const t=stream?.getVideoTracks()[0],now=performance.now();if(!t||t.readyState==='ended'||t.muted||!t.enabled||cam.readyState<2||!cam.videoWidth)return'waiting';if(cam.currentTime!==lastT){lastT=cam.currentTime;lastAdv=now}if(cam.paused||now-lastAdv>5000)return'waiting';try{pc.drawImage(cam,0,0,32,32);const p=pc.getImageData(0,0,32,32).data;let s=0,q=0,m=0;for(let i=0;i<p.length;i+=4){const b=(p[i]+p[i+1]+p[i+2])/3;s+=b;q+=b*b;m=Math.max(m,b)}const n=p.length/4,a=s/n;return a<45&&m<60&&q/n-a*a<20?'dark':'ready'}catch(e){return'unreadable'}}
+function report(n){const now=performance.now();if(n!==fstate){fstate=n;fsince=now}let m;if(n==='ready')m=camName+' · 영상이 들어오고 있습니다.'+(model?'':' (AI 모델 준비 중…)');else{found=[];m=now-fsince<2000?camName+' · 카메라 영상을 확인하고 있습니다.':n==='dark'?'영상이 매우 어둡습니다. 카메라 가림막이나 차단 키를 확인하거나 다른 카메라를 선택하세요.':n==='unreadable'?'카메라 영상을 읽지 못했습니다. 껐다가 다시 켜주세요.':'새 영상이 들어오지 않습니다. 카메라 차단 설정을 확인하거나 다른 카메라를 선택하세요.'}cs(m,n!=='ready'&&now-fsince>=2000)}
+async function loop(ep){if(ep!==epoch||!stream)return;const n=frameState();report(n);if(n==='ready'){if(ov.width!==cam.videoWidth){ov.width=cam.videoWidth;ov.height=cam.videoHeight;box.style.aspectRatio=cam.videoWidth+'/'+cam.videoHeight}const bb=[ov.width*.2,ov.height*.12,ov.width*.6,ov.height*.76];if(fix.value)found=[{class:fix.value,score:1,bbox:bb}];else if(model){try{const r=await model.classify(cam,5);if(ep===epoch){const x=ident(r);found=x?[{class:x.class,score:x.score,bbox:bb}]:[]}}catch(e){}}}if(ep!==epoch)return;draw();showTop();timer=setTimeout(()=>loop(ep),120)}
+async function startCam(){const id=sel.value;stopCam();const ep=epoch;opening=true;upd();
+ try{if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)throw new Error('이 화면에서는 카메라를 사용할 수 없습니다. Chrome 또는 Edge 새 창에서 https 주소나 파일로 직접 열어주세요.');
+ cs("브라우저의 카메라 사용 요청에서 '허용'을 눌러주세요.");
+ const acq=await navigator.mediaDevices.getUserMedia({video:id?{deviceId:{exact:id}}:true,audio:false});
+ if(ep!==epoch){acq.getTracks().forEach(t=>t.stop());return}
+ stream=acq;camName=stream.getVideoTracks()[0]?.label||'카메라';fsince=performance.now();listCams(ep);box.classList.add('on');cam.srcObject=stream;await cam.play();if(ep!==epoch)return;
+ opening=false;bCam.textContent='⏹ 카메라 끄기';stream.getVideoTracks().forEach(t=>t.addEventListener('ended',()=>{if(ep===epoch){stopCam();cs('카메라 연결이 종료되었습니다.',1)}}));upd();loop(ep)}
+ catch(e){if(ep===epoch){stopCam();cs(camErr(e),1)}}}
+bCam.onclick=()=>{if(stream||opening){stopCam();cs('카메라를 정지했습니다.')}else startCam()};
+sel.onchange=()=>{if(stream)startCam()};
+const SC=$('#stage'),X=SC.getContext('2d'),S=600,PAD=40,EF="'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif",mny=$('#money');
+let deck=[],battle=false,V=[null,null],FX=[],PJ=[],shake=0,T=0,phase='idle',endT=0,winner=-1,at0=0;
+const mk=(u,i)=>({i,u,r:22+u.hp*.13,r0:22+u.hp*.13,x:S/2+(i?170:-170),y:S/2,vx:0,vy:0,hp:u.hp,cd:.8+i*.3,dash:0,kb:0,done:false,fl:0,ang:0,dead:false,sk:u.sk,scd:u.sk.cd*.5,sh:0,sht:0,stun:0,slow:0,haste:0,rage:0,thorn:0,bigT:0,tc:0});
+const place=()=>{V=[deck[0]?mk(deck[0],0):null,deck[1]?mk(deck[1],1):null]};
+function panel(i){const u=deck[i],p=$(i?'#fb':'#fa'),L='AB'[i];
+ if(!u){p.innerHTML='<div class="fighter-head"><span>'+L+' 전사</span></div><div class="fighter-visual" style="opacity:.4">＋</div><div class="fighter-name">비어 있음</div><div class="fighter-sub">물건을 인식해 등록하세요</div>';return}
+ p.innerHTML='<div class="fighter-head"><span>'+L+' 전사</span><span class="badge">'+typ(u)+'</span></div><div class="fighter-visual">'+u.icon+'</div><div class="fighter-name">'+u.name+'</div><div class="fighter-sub">'+u.cat+'</div><div class="stats"><div class="stat"><b>'+u.hp+'</b><span>체력</span></div><div class="stat"><b>'+u.atk+'</b><span>공격력</span></div><div class="stat"><b>'+u.spd+'</b><span>속도</span></div></div><div class="fighter-sub" style="margin-top:10px;color:#ffd23f;font-weight:800">✨ '+u.sk.n+'</div><div class="fighter-sub">'+u.sk.d+' · '+(u.sk.cd?'쿨타임 '+u.sk.cd+'초':'패시브')+'</div><div class="hp" style="height:6px;margin:6px 0 10px"><span id="cb'+i+'" style="width:0;background:#ffd23f"></span></div><div class="hp-head"><span>HP</span><b id="ht'+i+'">'+u.hp+' / '+u.hp+'</b></div><div class="hp"><span id="hb'+i+'"></span></div>'}
+function syncHp(){V.forEach((v,i)=>{if(!v)return;const t=$('#ht'+i),b=$('#hb'+i);if(t)t.textContent=Math.ceil(v.hp)+' / '+v.u.hp;if(b)b.style.width=Math.max(0,v.hp/v.u.hp*100)+'%'})}
+function finish(w){phase='over';winner=w;endT=T;if(w>=0){const l=V[1-w];l.dead=true;shake=18;for(let k=0;k<40;k++)FX.push({t:'s',x:l.x,y:l.y,vx:(Math.random()-.5)*700,vy:(Math.random()-.5)*700,l:1.1,c:['#ffd23f','#ff8a3d','#ff4f8b'][k%3]})}}
+function judge(att){if(phase!=='fight')return;const[a,b]=V;
+ for(const v of V)if(v.hp<=0&&v.sk.k==='revive'&&!v.rv){v.rv=1;v.hp=Math.round(v.u.hp*.4);ring(v.x,v.y,'#5dff9a',v.r+60);num(v,'🔄부활!','#5dff9a',24);syncHp()}
+ if(a.hp>0&&b.hp>0)return;
+ for(const v of V)if(v.hp<=0&&v.sk.k==='bomb'&&!v.boom){v.boom=true;const o=V[1-v.i];ring(v.x,v.y,'#ff8a3d',190);ring(v.x,v.y,'#ffd23f',120);shake=20;
+  for(let k=0;k<30;k++)FX.push({t:'s',x:v.x,y:v.y,vx:(Math.random()-.5)*800,vy:(Math.random()-.5)*800,l:.8,c:['#ffd23f','#ff8a3d','#7fd9ff'][k%3]});
+  if(Math.hypot(o.x-v.x,o.y-v.y)<v.r+o.r+110){const dm=Math.round(v.u.atk*2.5);o.hp=Math.max(0,o.hp-dm);num(o,'💥'+dm,'#ff8a3d',28)}}
+ syncHp();const xa=a.hp<=0,xb=b.hp<=0;let w;
+ if(xa&&xb){const ba=a.sk.k==='bomb',bb=b.sk.k==='bomb';if(ba!==bb){w=ba?0:1;V[w].hp=1;syncHp();say('💥 '+V[w].u.name+' 자폭 승리!','같이 쓰러졌지만 먼저 터뜨린 쪽이 승리')}else w=ba?-1:att.i}
+ else w=xa?1:0;
+ finish(w)}
+const ring=(x,y,c,rr)=>FX.push({t:'o',x,y,vx:0,vy:0,l:.5,L:.5,rr,c});
+const num=(o,s,c,z)=>FX.push({t:'n',x:o.x,y:o.y-o.r-24,vx:0,vy:-50,l:.9,c,s,z});
+function hurt(o,s,dmg,nx,ny,kb){const mo=.6+o.u.hp/200;
+ if(o.sk.k==='dodge'&&Math.random()<.25){num(o,'MISS','#fff',20);return}
+ if(o.sk.k==='armor')dmg=Math.round(dmg*.7);
+ if(o.sh>0){const a=Math.min(o.sh,dmg);o.sh-=a;dmg-=a;if(a>0)num(o,'🛡️'+a,'#7fd9ff',20)}
+ o.kb=.3;o.dash=0;o.vx=nx*kb/mo;o.vy=ny*kb/mo;o.fl=.12;shake=Math.min(16,5+dmg/3);
+ if(dmg>0){o.hp=Math.max(0,o.hp-dmg);num(o,dmg,'#fff');
+  if(o.thorn>0){const r=Math.max(1,Math.round(dmg*.35));s.hp=Math.max(0,s.hp-r);num(s,'🌵'+r,'#ff7a7a',20)}}
+ syncHp();if(phase==='fight')judge(s)}
+function hit(v,o,nx,ny){const dmg=Math.max(1,Math.round(v.u.atk*(.85+Math.random()*.3)*(v.rage>0?1.6:1)*(v.bigT>0?1.8:1)*(v.sk.k==='berserk'?1+(1-v.hp/v.u.hp):1))),mv=.6+v.u.hp/200;
+ say(v.u.name+'의 공격!',o.u.name+'에게 '+dmg+' 피해');
+ for(let k=0;k<12;k++)FX.push({t:'s',x:o.x-nx*o.r,y:o.y-ny*o.r,vx:(Math.random()-.5)*420+nx*120,vy:(Math.random()-.5)*420+ny*120,l:.5,c:'#fff'});
+ v.tc=.7;hurt(o,v,dmg,nx,ny,380+dmg*6);v.kb=.25;v.dash=0;v.vx=-nx*220/mv;v.vy=-ny*220/mv}
+function cast(v,o,dist,nx,ny){const k=v.sk.k,u=v.u;
+ switch(k){
+  case'heal':{if(v.hp>u.hp*.8)return;const n=Math.round(u.hp*.18);v.hp=Math.min(u.hp,v.hp+n);num(v,'+'+n,'#5dff9a');syncHp();break}
+  case'shield':v.sh=Math.round(u.hp*.25);v.sht=4;break;
+  case'haste':v.haste=3;break;
+  case'shot':if(dist<90)return;PJ.push({x:v.x,y:v.y,vx:nx*520,vy:ny*520,o:v,l:2,dmg:Math.round(u.atk*1.1)});break;
+  case'stun':if(dist>260)return;o.stun=1.2;o.dash=0;ring(o.x,o.y,'#ffd23f',o.r+40);break;
+  case'slow':if(dist>300)return;o.slow=3;ring(o.x,o.y,'#7fd9ff',o.r+40);break;
+  case'wave':if(dist>190)return;ring(v.x,v.y,'#ffa33f',190);hurt(o,v,Math.round(u.atk*.9),nx,ny,700);break;
+  case'charge':v.dash=.35;v.done=false;v.bigT=.45;v.vx=nx*900;v.vy=ny*900;break;
+  case'drain':{if(dist>230)return;const d=Math.round(u.atk*.9),g=Math.round(d*.6);hurt(o,v,d,nx,ny,200);v.hp=Math.min(u.hp,v.hp+g);num(v,'+'+g,'#5dff9a');syncHp();break}
+  case'blink':{if(dist<110)return;ring(v.x,v.y,'#c58bff',v.r+30);const lo=PAD+v.r,hi=S-PAD-v.r;v.x=Math.min(hi,Math.max(lo,o.x+nx*(o.r+v.r+25)));v.y=Math.min(hi,Math.max(lo,o.y+ny*(o.r+v.r+25)));v.dash=.3;v.done=false;v.vx=-nx*650;v.vy=-ny*650;break}
+  case'pull':if(dist>340)return;o.kb=.45;o.vx=-nx*650;o.vy=-ny*650;ring(o.x,o.y,'#c58bff',o.r+40);break;
+  case'volley':case'paper':for(const g of[-.22,0,.22]){const c=Math.cos(g),n2=Math.sin(g);PJ.push({x:v.x,y:v.y,vx:(nx*c-ny*n2)*480,vy:(nx*n2+ny*c)*480,o:v,l:2,dmg:Math.round(u.atk*.55),e:k==='paper'?'📄':u.icon})}break;
+  case'thorn':v.thorn=4;break;
+  case'rage':v.rage=4;break}
+ v.scd=AB[k][1];ring(v.x,v.y,'#ffd23f',v.r+30);FX.push({t:'n',x:v.x,y:v.y-v.r-42,vx:0,vy:-30,l:1.1,c:'#ffd23f',s:'✨'+v.sk.n,z:20});
+ if(phase==='fight')say('✨ '+u.name+' — '+v.sk.n,v.sk.d)}
+function syncCd(){V.forEach((v,i)=>{if(!v)return;const e=$('#cb'+i);if(e)e.style.width=(phase==='fight'&&v.sk.cd?Math.max(0,100-v.scd/v.sk.cd*100):0)+'%'})}
+function endMatch(){phase='done';battle=false;const w=winner;
+ say(w<0?'🤝 무승부':'🏆 '+V[w].u.name+' 승리!',w<0?'':V[1-w].u.name+'을(를) 쓰러뜨렸어요');mny.textContent=w<0?'🤝 무승부':'🏆 '+V[w].u.name+' 승리';bFight.textContent='🔁 다시 전투';upd()}
+function step(dt){T+=dt;shake=Math.max(0,shake-40*dt);
+ FX=FX.filter(f=>(f.l-=dt)>0);FX.forEach(f=>{f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.t==='s'){f.vx*=.96;f.vy*=.96}});
+ for(const v of V)if(v)v.fl=Math.max(0,v.fl-dt),v.ang+=(v.i?-1:1)*(2.5+v.u.spd/25+(v.dash>0?14:0)+(v.haste>0?6:0)+(phase==='over'&&winner===v.i?10:0))*dt;
+ const[a,b]=V;if(!a||!b)return;
+ if(phase==='count'){if(T>2.4){phase='fight';say('⚔️ FIGHT!','');mny.textContent='⚔️ 전투 중'}return}
+ if(phase==='fight'){
+  for(const v of V){for(const k of['stun','slow','haste','rage','thorn','bigT','tc'])v[k]=Math.max(0,v[k]-dt);if(v.sh>0&&(v.sht-=dt)<=0)v.sh=0}
+  PJ=PJ.filter(q=>{if(phase!=='fight')return false;q.x+=q.vx*dt;q.y+=q.vy*dt;q.l-=dt;const o=V[1-q.o.i];
+   if(Math.hypot(o.x-q.x,o.y-q.y)<o.r+10){for(let k=0;k<8;k++)FX.push({t:'s',x:q.x,y:q.y,vx:(Math.random()-.5)*400,vy:(Math.random()-.5)*400,l:.4,c:'#ffd23f'});hurt(o,q.o,q.dmg,q.vx/Math.hypot(q.vx,q.vy),q.vy/Math.hypot(q.vx,q.vy),260);return false}
+   return q.l>0&&q.x>PAD&&q.x<S-PAD&&q.y>PAD&&q.y<S-PAD});
+  const pref=120+70*Math.sin(T*1.1);
+  for(const v of V){if(phase!=='fight')break;const o=V[1-v.i],dx=o.x-v.x,dy=o.y-v.y,dist=Math.hypot(dx,dy)||1,nx=dx/dist,ny=dy/dist;
+   v.scd-=dt;if(v.sk.cd&&v.scd<=0&&v.stun<=0){cast(v,o,dist,nx,ny);if(phase!=='fight')break}
+   if(v.stun>0||v.kb>0){v.kb=Math.max(0,v.kb-dt);v.vx*=1-4*dt;v.vy*=1-4*dt}
+   else if(v.dash>0){v.dash-=dt;FX.push({t:'s',x:v.x,y:v.y,vx:0,vy:0,l:.25,c:v.i?'#ff5b9b':'#55d8ff'});if(!v.done&&dist<=v.r+o.r+6){v.done=true;hit(v,o,nx,ny);if(phase!=='fight')break}}
+   else{if(v.sk.k==='lead')v.r=v.r0*(.55+.45*Math.max(0,v.hp)/v.u.hp);const f=(v.haste>0?1.5:1)*(v.slow>0?.5:1)*(v.sk.k==='lead'?1+(1-Math.max(0,v.hp)/v.u.hp)*.9:1),sp=(130+v.u.spd*1.8)*f,k=(dist-pref)*2.2,wx=ny*sp+nx*k+(S/2-v.x)*.5,wy=-nx*sp+ny*k+(S/2-v.y)*.5,e=Math.min(1,6*dt);v.vx+=(wx-v.vx)*e;v.vy+=(wy-v.vy)*e;
+    v.cd-=dt*f;if(v.cd<=0){v.dash=.3;v.done=false;v.cd=1.1+Math.random()*.7-v.u.spd/250;const ds=(480+v.u.spd*3)*f;v.vx=nx*ds;v.vy=ny*ds}}
+   v.x+=v.vx*dt;v.y+=v.vy*dt}
+  const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,m=a.r+b.r;const ux=dx/d,uy=dy/d;
+  if(d<m+4)for(const[v,o,x,y]of[[a,b,ux,uy],[b,a,-ux,-uy]])if(phase==='fight'&&v.tc<=0){v.tc=.7;hurt(o,v,Math.max(1,Math.round(v.u.atk*.3)),x,y,160)}
+  if(d<m){const p=(m-d)/2;a.x-=ux*p;a.y-=uy*p;b.x+=ux*p;b.y+=uy*p}
+  for(const v of V){const lo=PAD+v.r,hi=S-PAD-v.r;if(v.x<lo){v.x=lo;v.vx=Math.abs(v.vx)*.5}if(v.x>hi){v.x=hi;v.vx=-Math.abs(v.vx)*.5}if(v.y<lo){v.y=lo;v.vy=Math.abs(v.vy)*.5}if(v.y>hi){v.y=hi;v.vy=-Math.abs(v.vy)*.5}}
+  if(phase==='fight'&&T>60){const r=a.hp/a.u.hp-b.hp/b.u.hp;finish(r===0?-1:r>0?0:1)}}
+ if(phase==='over'&&T-endT>1.8)endMatch()}
+function drawV(v){const x=X,col=v.i?'#ff5b9b':'#55d8ff',r=v.r;
+ x.fillStyle='#0006';x.beginPath();x.arc(v.x+4,v.y+6,r,0,7);x.fill();
+ x.fillStyle=v.fl>0?'#fff':'#1b1040';x.beginPath();x.arc(v.x,v.y,r,0,7);x.fill();x.strokeStyle=col;x.lineWidth=v.dash>0?6:3;x.stroke();
+ if(v.sh>0){x.strokeStyle='#7fd9ff';x.lineWidth=4;x.beginPath();x.arc(v.x,v.y,r+7,0,7);x.stroke()}if(v.rage>0){x.strokeStyle='#ff8a3d';x.lineWidth=4;x.beginPath();x.arc(v.x,v.y,r+12,0,7);x.stroke()}
+ x.save();x.translate(v.x,v.y);x.rotate(v.ang);x.font=r*1.35+'px '+EF;x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(v.u.icon,0,2);x.restore();
+ const by=v.y-r-18;x.fillStyle='#0008';x.fillRect(v.x-30,by,60,7);x.fillStyle=col;x.fillRect(v.x-30,by,60*Math.max(0,v.hp)/v.u.hp,7);x.fillStyle='#fff';x.font='bold 13px sans-serif';x.textAlign='center';x.textBaseline='alphabetic';x.fillText(v.u.name,v.x,by-4);
+ const st=(v.sh>0?'🛡️':'')+(v.thorn>0?'🌵':'')+(v.rage>0?'🔥':'')+(v.haste>0?'💨':'')+(v.stun>0?'💫':'')+(v.slow>0?'🧊':'');if(st){x.font='18px '+EF;x.textBaseline='top';x.fillText(st,v.x,v.y+r+6)}}
+function drawArena(){const x=X;x.clearRect(0,0,S,S);x.save();if(shake>0)x.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+ x.fillStyle='#150a33';x.fillRect(-20,-20,S+40,S+40);x.fillStyle='#22104d';x.fillRect(PAD,PAD,S-2*PAD,S-2*PAD);
+ x.strokeStyle='#7a5aff33';x.lineWidth=1;for(let k=PAD+52;k<S-PAD;k+=52){x.beginPath();x.moveTo(k,PAD);x.lineTo(k,S-PAD);x.moveTo(PAD,k);x.lineTo(S-PAD,k);x.stroke()}
+ x.strokeStyle='#ff5b9b55';x.lineWidth=2;x.setLineDash([10,8]);x.beginPath();x.arc(S/2,S/2,150,0,7);x.stroke();x.setLineDash([]);
+ x.strokeStyle='#ff5b9b';x.lineWidth=4;x.strokeRect(PAD,PAD,S-2*PAD,S-2*PAD);
+ for(const v of V)if(v&&!v.dead)drawV(v);
+ for(const q of PJ){x.font='24px '+EF;x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(q.e||q.o.u.icon,q.x,q.y)}
+ for(const f of FX){if(f.t==='s'){x.fillStyle=f.c;x.fillRect(f.x,f.y,5,5)}else if(f.t==='o'){x.globalAlpha=Math.max(0,f.l/f.L);x.strokeStyle=f.c;x.lineWidth=5;x.beginPath();x.arc(f.x,f.y,f.rr*(1-f.l/f.L),0,7);x.stroke();x.globalAlpha=1}else{x.globalAlpha=Math.min(1,f.l/.5);x.fillStyle=f.c;x.font='bold '+(f.z||26)+'px sans-serif';x.textAlign='center';x.textBaseline='alphabetic';x.strokeStyle='#000a';x.lineWidth=4;x.strokeText(f.s,f.x,f.y);x.fillText(f.s,f.x,f.y);x.globalAlpha=1}}
+ x.restore();x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.strokeStyle='#000a';x.lineWidth=6;
+ const m=phase==='count'?String(3-Math.min(2,Math.floor(T/.8))):phase==='fight'&&T<3.1?'FIGHT!':phase==='over'?(winner<0?'DRAW':'K.O.!'):phase==='idle'&&deck.length<2?'물건 2개를 인식해 등록하면 전투할 수 있어요':'';
+ if(m){const big=m.length<7;x.font=(big?'bold 80px':'bold 20px')+' sans-serif';if(big){x.strokeText(m,S/2,S/2);x.fillStyle=phase==='fight'?'#ffd23f':'#fff'}else x.fillStyle='#b6addb';x.fillText(m,S/2,big?S/2:S-18)}}
+const anim=t=>{const dt=Math.min(.033,((t-at0)||16)/1000);at0=t;step(dt);syncCd();drawArena();requestAnimationFrame(anim)};
+bScan.onclick=()=>{const o=found[0];if(!o){msg('인식된 물건이 없어요. 물건을 화면 가운데에 가까이 비춰주세요.');return}
+ if(deck.length>=2)return;const u=info(o.class);deck.push(u);panel(deck.length-1);place();phase='idle';
+ msg(u.name+' 등록! ('+deck.length+'/2)');say(deck.length<2?'상대 물건을 인식하세요':'전투 준비 완료',deck.length<2?'A 전사: '+u.name:'전투 시작을 눌러주세요');upd()};
+bFight.onclick=()=>{place();syncHp();T=0;FX=[];PJ=[];winner=-1;phase='count';battle=true;bFight.textContent='⚔️ 전투 시작';say('⚔️ '+deck[0].name+' vs '+deck[1].name,'곧 시작합니다');mny.textContent='⚔️ 준비';upd()};
+bReset.onclick=()=>{deck=[];V=[null,null];FX=[];PJ=[];phase='idle';battle=false;mny.textContent='⚔️ 대기 중';bFight.textContent='⚔️ 전투 시작';say('전투 대기 중','물건을 인식해 전사를 등록하세요 (2개)');msg('물건을 인식하면 전사로 등록됩니다');panel(0);panel(1);upd()};
+panel(0);panel(1);showTop();upd();requestAnimationFrame(anim);
+const loadScript=u=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;const t=setTimeout(()=>{s.remove();rej()},15000);s.onload=()=>{clearTimeout(t);res()};s.onerror=()=>{clearTimeout(t);s.remove();rej()};document.head.append(s)});
+async function lib(g,f){if(window[g])return;try{await loadScript('https://cdn.jsdelivr.net/npm/'+f)}catch(e){await loadScript('https://unpkg.com/'+f)}if(!window[g])throw 0}
+(async()=>{setStat('AI 라이브러리 불러오는 중…','#ffd23f');
+ try{await lib('tf','@tensorflow/tfjs@4.22.0/dist/tf.min.js');await lib('mobilenet','@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js')}catch(e){setStat('AI 라이브러리 로드 실패','#ff5b9b');msg('AI 실행 도구를 불러오지 못했습니다. 인터넷 연결이나 학교·회사 네트워크 차단 여부를 확인해주세요.');return}
+ setStat('AI 모델 불러오는 중…','#ffd23f');
+ try{model=await mobilenet.load({version:2,alpha:1.0})}catch(e){}
+ if(model){setStat('AI 인식 준비 완료','#2ee6a6');msg('카메라를 켜고 물건을 비춰주세요')}else{setStat('AI 모델 로드 실패','#ff5b9b');msg('AI 모델 파일을 받지 못했습니다. 인터넷 연결이나 네트워크 차단 여부를 확인해주세요.')}
+ upd()})();
+})();
+</script>
+</body>
+</html>
